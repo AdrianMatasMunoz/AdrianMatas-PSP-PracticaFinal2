@@ -1,5 +1,6 @@
 package cat.paucasesnovescifp.cyberassembly.models;
 
+import cat.paucasesnovescifp.cyberassembly.utils.GlobalSettings;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.concurrent.locks.Condition;
@@ -20,15 +21,21 @@ public class CintaTransportadora {
         isNotEmpty = lock.newCondition();
     }
     
-    public Double retrieveNext() {
+    public void updateSignals() {
+        if(!cinta.isEmpty())
+            isNotEmpty.signalAll();
+        if(cinta.size() < GlobalSettings.CAPACITAT_CINTA)
+            isNotFull.signalAll();
+    }
+    
+    public Double retrieveNext() throws InterruptedException {
+        isNotEmpty.await();
         Double value = cinta.poll();
-        isNotFull.signalAll();
         return value;
     }
     
     public void waitAndPut(double value) throws InterruptedException {
         isNotFull.await();
         cinta.add(value);
-        isNotEmpty.signalAll();
     }
 }
