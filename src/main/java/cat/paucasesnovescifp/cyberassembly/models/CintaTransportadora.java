@@ -21,21 +21,31 @@ public class CintaTransportadora {
         isNotEmpty = lock.newCondition();
     }
     
-    public void updateSignals() {
-        if(!cinta.isEmpty())
-            isNotEmpty.signalAll();
-        if(cinta.size() < GlobalSettings.CAPACITAT_CINTA)
-            isNotFull.signalAll();
-    }
-    
     public Double retrieveNext() throws InterruptedException {
-        isNotEmpty.await();
-        Double value = cinta.poll();
+        lock.lock();
+        Double value;
+        try {
+            if(cinta.isEmpty()) {
+                isNotEmpty.await();
+            }
+            value = cinta.poll();
+            isNotFull.signal();
+        } finally {
+            lock.unlock();
+        }
         return value;
     }
     
     public void waitAndPut(double value) throws InterruptedException {
-        isNotFull.await();
-        cinta.add(value);
+        lock.lock();
+        try {
+            if(cinta.size() >= GlobalSettings.CAPACITAT_CINTA) {
+                isNotFull.await();
+            }
+            cinta.add(value);
+            isNotEmpty.signal();
+        } finally {
+            lock.unlock();
+        }
     }
 }
