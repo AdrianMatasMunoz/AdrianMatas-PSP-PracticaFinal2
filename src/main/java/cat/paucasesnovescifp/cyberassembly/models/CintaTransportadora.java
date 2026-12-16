@@ -36,7 +36,7 @@ public class CintaTransportadora {
         return value;
     }
     
-    public void waitAndPut(double value) throws InterruptedException {
+    public synchronized void waitAndPut(double value) throws InterruptedException {
         lock.lock();
         try {
             if(cinta.size() >= GlobalSettings.CAPACITAT_CINTA) {
