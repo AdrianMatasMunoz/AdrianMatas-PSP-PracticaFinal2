@@ -18,8 +18,6 @@ public class AGVTask implements Runnable {
     public void run() {
         try {
             while(true) {
-                SupervisorCentral.singleton.waitForEmergencyAlert();
-                
                 double battery = random.nextDouble(0, 100);
                 SupervisorCentral.singleton.waitAndPutCinta(this, battery);
                 ConsoleView.alertNewItemCinta(this, battery);

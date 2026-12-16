@@ -16,8 +16,6 @@ public class RobotTask implements Runnable {
     public void run() {
         try {
             while(true) {
-                SupervisorCentral.singleton.waitForEmergencyAlert();
-                
                 Double battery = SupervisorCentral.singleton.retrieveNextCinta();
                 ConsoleView.alertNewObtainedItemCinta(this, battery);
                 CentralSoldadura.singleton.waitToAcquire(this, battery);
